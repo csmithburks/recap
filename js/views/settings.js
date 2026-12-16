@@ -94,6 +94,15 @@ export async function renderSettings(root) {
     localStorage.clear(); location.reload();
   }
   const pend = await chunkStore.pending();
+  const { canInstall, isInstalled, installApp } = await import('../app.js');
+  const installRow = h('div', { class: 'field' });
+  const drawInstall = () => installRow.replaceChildren(
+    isInstalled() ? h('div', { class: 'help ok' }, '✓ Running as an installed app.')
+      : /iPhone|iPad/.test(navigator.userAgent) ? h('div', { class: 'help' }, 'To install on iPhone: open this page in Safari, tap Share, then "Add to Home Screen".')
+      : canInstall() ? h('button', { class: 'btn primary', onclick: installApp }, icon('download', 16), 'Install Recap as an app')
+      : h('div', { class: 'help' }, 'To install: use the install icon at the right of Chrome/Edge\'s address bar (or menu → Cast, save and share → Install page as app).'));
+  drawInstall();
+  window.addEventListener('install-available', drawInstall);
 
   root.replaceChildren(h('div', { class: 'page settings' },
     h('div', { class: 'page-head' }, h('h1', {}, 'Settings')),
@@ -123,7 +132,7 @@ export async function renderSettings(root) {
       h('p', { class: 'help' }, 'Shows upcoming meetings on Home and fills in titles and attendees. Needs a free OAuth client ID — see the README for the 3-minute setup.'),
       field('OAuth client ID', cidInput), calBtn),
 
-    h('section', { class: 'card' }, h('h2', {}, 'Appearance'), field('Theme', themeSel)),
+    h('section', { class: 'card' }, h('h2', {}, 'Install & appearance'), installRow, field('Theme', themeSel)),
 
     h('section', { class: 'card' }, h('h2', {}, 'Your data'),
       h('div', { class: 'row-inputs wrap' },

@@ -1,5 +1,5 @@
 // Offline app shell. Bump VERSION when you change files so devices pick up the update.
-const VERSION = 'recap-v1';
+const VERSION = 'recap-v2';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './js/app.js', './js/ai.js', './js/calendar.js', './js/db.js', './js/gemini.js', './js/livepreview.js', './js/markdown.js',

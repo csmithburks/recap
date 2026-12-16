@@ -24,6 +24,20 @@ const NAV = [
   ['#/', 'home', 'Notes'], ['#/ask', 'chat', 'Ask'], ['#/people', 'people', 'People'], ['#/templates', 'template', 'Templates'], ['#/settings', 'gear', 'Settings'],
 ];
 
+// "Install app" support (Chrome/Edge). iPhone uses Safari's Share → Add to Home Screen.
+let installEvent = null;
+const installBtn = h('button', { class: 'btn block', hidden: true, onclick: () => installApp() }, icon('download', 16), 'Install Recap app');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; installBtn.hidden = false; window.dispatchEvent(new Event('install-available')); });
+window.addEventListener('appinstalled', () => { installEvent = null; installBtn.hidden = true; toast('Recap installed'); });
+export const canInstall = () => !!installEvent;
+export const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export async function installApp() {
+  if (!installEvent) { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'In Safari: tap Share → Add to Home Screen.' : 'Use the install icon in your browser\'s address bar.'); return; }
+  installEvent.prompt();
+  const { outcome } = await installEvent.userChoice;
+  if (outcome === 'accepted') { installEvent = null; installBtn.hidden = true; }
+}
+
 function shell() {
   const sideFolders = h('div', { class: 'side-folders' });
   const syncDot = h('button', { class: 'sync-dot', title: 'Sync', 'aria-label': 'Sync now', onclick: () => syncNow() }, icon('sync', 14));
@@ -34,6 +48,7 @@ function shell() {
     h('div', { class: 'side-label' }, h('span', {}, 'Folders'), h('button', { class: 'icon-btn tiny', 'aria-label': 'New folder', onclick: addFolder }, icon('plus', 14))),
     sideFolders,
     h('div', { class: 'spacer-v' }),
+    installBtn,
     h('div', { class: 'side-foot muted small-text' }, h('kbd', {}, navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'), h('kbd', {}, 'K'), ' search  ', h('kbd', {}, navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'), h('kbd', {}, '.'), ' new note'));
   const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Main' },
     h('a', { href: '#/', class: 'nav-item', 'data-href': '#/' }, icon('home', 22), h('span', {}, 'Notes')),
